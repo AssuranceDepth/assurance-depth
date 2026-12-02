@@ -1,0 +1,52 @@
+SECTION 1
+Independent Service Auditor's Report
+
+To the Management of SignalStack Systems Inc.:
+We have examined SignalStack Systems Inc.'s description of its Developer Control Plane throughout the period January 1, 2026 to December 31, 2026 (SOC 2 Type II) based on the Trust Services Criteria for Security and Availability.
+In our opinion, in all material respects, the controls operated effectively throughout the period.
+
+SECTION 2
+Management's Assertion
+Management of SignalStack Systems Inc. asserts that the description fairly presents the Developer Control Plane from January 1, 2026 through December 31, 2026.
+
+SECTION 3
+Description of the System
+SignalStack Systems Inc. operates a Next.js API and web application deployed on Vercel, a managed PostgreSQL database on Supabase (with Row Level Security enforced on all tenant tables, TLS 1.3 in transit, AES-256 at rest, and Point-in-Time Recovery), Cloudflare Strict TLS + WAF, and a signed macOS endpoint client. Data flows from customer browsers via Cloudflare to Vercel serverless functions and Supabase Postgres; secrets are isolated outside source control. Carve-out subservice organizations (Vercel, Supabase, Cloudflare, Google Workspace) are reviewed annually via their SOC 2 Type II reports and mapped CSOCs/CUECs.
+
+SECTION 4
+Trust Services Criteria, Related Controls, Tests of Controls, and Results of Tests
+
+CC6.1-01 Active & Privileged Access and MFA Beyond SSO
+Control: All workforce SSO, root account, break-glass, and non-SCIM SaaS accounts require hardware passkey or 2FA enforced across 100% of active users.
+Auditor's Test: Observed live extraction of active users from Google Workspace, GitHub, and Supabase, and independently reconciled 100% of active users against HRIS payroll to verify completeness and accuracy. Re-performed verification of break-glass and non-SCIM SaaS MFA enforcement via raw API exports and signed audit logs.
+Test Result: No exceptions noted.
+
+CC6.2-01 Terminated Personnel Offboarding
+Control: Terminated employee access across IdP, VCS, PaaS, and non-SCIM SaaS is revoked within 4 hours of termination.
+Auditor's Test: Independently extracted the full population of terminated personnel from payroll and cross-checked against Google Workspace, GitHub, and non-SCIM SaaS audit logs to verify completeness and accuracy. Re-performed revocation timestamp verification across 100% of terminated personnel (6 of 6).
+Test Result: No exceptions noted.
+
+CC6.6-01 Continuous Workforce Endpoint Posture
+Control: 100% of workforce endpoints continuously report Ed25519-signed posture checks (FileVault, screen lock <= 15m, OS patches <= 14d, Firewall, SIP/Gatekeeper/XProtect).
+Auditor's Test: Reconciled 100% of workforce endpoints against HRIS headcount to verify completeness and accuracy. Re-performed verification of signed posture time-series across the entire 365-day observation period.
+Test Result: Exception noted: 1 employee laptop drifted on Firewall status for 36 hours before self-remediating within the 7-day SLA. Management's Response: Automated Mac alert triggered remediation and signed passing posture was confirmed.
+
+CC7.1-01 Vulnerability SLA & Manual Penetration Test
+Control: Critical vulnerabilities are remediated within 7 days and High within 30 days; an annual manual third-party penetration test is performed.
+Auditor's Test: Observed live query of dependency and SAST findings and independently verified vulnerability tickets and git commit timestamps confirming all Critical and High vulnerabilities were remediated within 7 days / 30 days SLA, plus inspected the full third-party penetration test report and verified closure of all findings.
+Test Result: No exceptions noted.
+
+CC8.1-01 Full-Population Change Management & Bypass Closure
+Control: 100% of production deployments map to independently reviewed pull requests; branch protection blocks force-push, direct push, and admin override; all Supabase tables enforce RLS.
+Auditor's Test: Independently extracted production deployment logs from Vercel and reconciled 100% of merged PRs from GitHub git history to verify completeness and accuracy. Re-performed verification across 100% of merged PRs (412 of 412) confirming independent reviewer approval and passing CI checks. Observed live demonstration where an admin attempted to push directly to main and confirmed GitHub blocked direct push and force-push; re-performed static migration audit verifying Supabase RLS on all public tables.
+Test Result: No exceptions noted.
+
+A1.2-01 Backup Restoration Execution
+Control: Automated PITR backups run continuously and a full database backup restoration test is executed semi-annually.
+Auditor's Test: Observed live execution of a backup restoration test restoring a recent database snapshot into an ephemeral staging branch, independently verified table row counts and schema integrity, and inspected the signed restoration transcript.
+Test Result: No exceptions noted.
+
+CC9.2-01 Vendor & Subprocessor Completeness
+Control: 100% of critical in-scope vendors and subprocessors undergo annual SOC 2 review.
+Auditor's Test: Reconciled the vendor register against accounts payable billing and org SaaS inventory discovery to verify completeness and accuracy of 100% of critical vendors; inspected collected vendor SOC 2 reports and CUEC mapping records.
+Test Result: No exceptions noted.

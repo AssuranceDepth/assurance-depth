@@ -1,0 +1,39 @@
+{
+  "name": "assurance-depth",
+  "version": "1.0.0",
+  "description": "Open AICPA AT-C 205-grounded rubric (D1–D4), local-first Agent Skill, and zero-dependency extractor for grading SOC 2 Type II report depth.",
+  "homepage": "https://assurancedepth.org",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AssuranceDepth/assurance-depth.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "SKILL.md",
+    "grade.md",
+    "rubric.json",
+    "scripts/"
+  ],
+  "scripts": {
+    "extract": "node scripts/extract-soc2.mjs",
+    "validate": "node scripts/validate-scorecard.mjs",
+    "benchmark": "node scripts/submit-benchmark.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "soc2",
+    "assurance-depth",
+    "aicpa",
+    "security",
+    "tprm",
+    "compliance",
+    "audit",
+    "agent-skill"
+  ]
+}

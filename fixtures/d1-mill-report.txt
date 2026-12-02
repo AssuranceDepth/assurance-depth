@@ -1,0 +1,52 @@
+SECTION 1
+Independent Service Auditor's Report
+
+To the Management of QuickBox Labs Inc.:
+We have examined QuickBox Labs Inc.'s description of its Cloud Platform System throughout the period January 1, 2026 to March 31, 2026 (SOC 2 Type II) based on the Trust Services Criteria for Security.
+In our opinion, in all material respects, the controls stated in the description were suitably designed and operated effectively throughout the period.
+
+SECTION 2
+Management's Assertion
+Management of QuickBox Labs Inc. asserts that the accompanying description fairly presents the Cloud Platform System throughout the period January 1, 2026 to March 31, 2026.
+
+SECTION 3
+Description of the System
+QuickBox Labs Inc. provides a cloud-based software-as-a-service platform hosted in modern cloud infrastructure. Management maintains policies and procedures to protect customer data. Access is restricted to authorized personnel. Subservice organizations are carved out.
+
+SECTION 4
+Trust Services Criteria, Related Controls, Tests of Controls, and Results of Tests
+
+CC6.1-01 Logical Access & MFA
+Control: Users must authenticate with MFA.
+Auditor's Test: Inquired of management and inspected compliance platform dashboard screenshot showing MFA status passing.
+Test Result: No exceptions noted.
+
+CC6.2-01 User Provisioning & Offboarding
+Control: Terminated employee access is revoked promptly.
+Auditor's Test: Inquired of management; obtained a list of terminated employees from management and inspected the policy document. No terminations occurred during the audit period.
+Test Result: No exceptions noted.
+
+CC6.6-01 Endpoint Security
+Control: Employee laptops have disk encryption enabled.
+Auditor's Test: Inspected compliance automation dashboard screenshot confirming disk encryption policy.
+Test Result: No exceptions noted.
+
+CC7.1-01 Vulnerability Management
+Control: Vulnerability scans are performed periodically.
+Auditor's Test: Inquired of management and inspected screenshot of compliance monitoring dashboard showing scanner enabled.
+Test Result: No exceptions noted.
+
+CC7.4-01 Incident Response
+Control: Security incidents are handled per the Incident Response Policy.
+Auditor's Test: Inquired of management and inspected the Incident Response Policy. No incidents occurred during the examination period.
+Test Result: No exceptions noted.
+
+CC8.1-01 Change Management
+Control: Production code changes are reviewed prior to deployment.
+Auditor's Test: Obtained a list of changes from management and inspected compliance platform screenshot for a sample of changes.
+Test Result: No exceptions noted.
+
+CC9.2-01 Vendor Management
+Control: Critical vendors are reviewed annually.
+Auditor's Test: Inquired of management and inspected the Vendor Management Policy.
+Test Result: No exceptions noted.

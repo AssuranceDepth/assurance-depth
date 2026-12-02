@@ -1,0 +1,47 @@
+SECTION 1
+Independent Service Auditor's Report
+
+To the Management of Northstar Analytics LLC:
+We have examined Northstar Analytics LLC's description of its Analytics SaaS Platform throughout the period January 1, 2026 to June 30, 2026 (SOC 2 Type II) based on the Trust Services Criteria for Security and Availability.
+In our opinion, in all material respects, the controls operated effectively throughout the period.
+
+SECTION 2
+Management's Assertion
+Management of Northstar Analytics LLC asserts that the description fairly presents the Analytics SaaS Platform from January 1, 2026 through June 30, 2026.
+
+SECTION 3
+Description of the System
+Northstar Analytics LLC operates a multi-tenant web application hosted on AWS (us-east-1) using ECS Fargate, Amazon RDS PostgreSQL (encrypted with KMS), and Cloudflare WAF. Authentication uses Google Workspace SSO. Subservice organizations include AWS and Cloudflare (carve-out method); management reviews AWS and Cloudflare SOC 2 reports annually.
+
+SECTION 4
+Trust Services Criteria, Related Controls, Tests of Controls, and Results of Tests
+
+CC6.1-01 Logical Access & MFA
+Control: Logical access to AWS and Google Workspace requires MFA.
+Auditor's Test: Observed live extraction of the active users list from Google Workspace and reconciled it to HR payroll to verify completeness and accuracy. Inspected raw API export of MFA enrollment status for a sample of 15 active users.
+Test Result: No exceptions noted.
+
+CC6.2-01 Terminated Personnel Offboarding
+Control: Terminated employee access is revoked within 24 hours.
+Auditor's Test: Obtained the terminated personnel population from HRIS and inspected revocation timestamps in Google Workspace and AWS IAM audit logs for all 4 terminated employees.
+Test Result: Exception noted: 1 of 4 terminated employees had GitHub access revoked after 36 hours. Management's Response: Management implemented an automated offboarding checklist and confirmed no post-termination login occurred.
+
+CC6.6-01 Endpoint Encryption
+Control: Employee workstations enforce FileVault disk encryption and screen lock.
+Auditor's Test: Inspected MDM policy screenshots for a sample of 10 employee laptops.
+Test Result: No exceptions noted.
+
+CC7.1-01 Vulnerability Management & Penetration Testing
+Control: Critical and High vulnerabilities are remediated within SLA and an annual penetration test is performed.
+Auditor's Test: Inspected the third-party penetration test report and vulnerability tickets verifying Critical and High vulnerabilities were remediated within 30 days SLA.
+Test Result: No exceptions noted.
+
+CC8.1-01 Production Change Management
+Control: Production changes require pull request approval and CI tests.
+Auditor's Test: Obtained a list of merged PRs from management and inspected git history and PR approval records for a sample of 25 production changes.
+Test Result: No exceptions noted.
+
+A1.2-01 Automated Backups
+Control: Database backups run daily.
+Auditor's Test: Inspected RDS automated backup configuration screenshot.
+Test Result: No exceptions noted.

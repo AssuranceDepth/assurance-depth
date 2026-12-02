@@ -1,0 +1,187 @@
+{
+  "standard": "Assurance Depth",
+  "rubric_version": "1.0.0",
+  "benchmark_schema": "assurance-depth.benchmark.v1",
+  "website": "https://assurancedepth.org",
+  "repository": "https://github.com/AssuranceDepth/assurance-depth",
+  "authority_basis": "AICPA SSAE 18 / AT-C Section 205 & 2017 Trust Services Criteria (with 2022 Revised Points of Focus)",
+  "max_score": 100,
+  "dimensions": [
+    {
+      "id": "testing_depth",
+      "name": "Testing Depth (AT-C 205 Evidence Hierarchy)",
+      "max_points": 25,
+      "primary_section": "Section 4",
+      "summary": "Evaluates the strongest audit procedure actually performed across high-risk technical controls (CC6 logical access, CC7 monitoring/vulnerabilities/incidents, CC8 change management, A1.2 backups/recovery).",
+      "scoring_anchors": [
+        { "range": [0, 6], "label": "Inquiry or static policy/screenshot inspection only; relies on GRC platform status cards without primary system evidence." },
+        { "range": [7, 14], "label": "Mixed screenshot inspection and some primary config/log exports, but little or no live observation or re-performance." },
+        { "range": [15, 19], "label": "Consistent primary system logs/configs across the period plus live observation or re-performance on core access/change controls." },
+        { "range": [20, 25], "label": "Systematic observation and/or full-population re-performance across core technical controls using tamper-evident or raw primary records." }
+      ]
+    },
+    {
+      "id": "population_completeness",
+      "name": "Population Completeness & IPE Integrity",
+      "max_points": 20,
+      "primary_section": "Section 4",
+      "summary": "Evaluates whether the report documents how the auditor verified completeness and accuracy of Information Produced by the Entity (IPE) across the 5 core Type II populations: active/privileged users, terminated personnel, production changes/PRs, workforce endpoints, and in-scope vendors.",
+      "populations": [
+        "active_users",
+        "terminated_personnel",
+        "production_changes",
+        "workforce_endpoints",
+        "vendors_subprocessors"
+      ],
+      "scoring_anchors": [
+        { "range": [0, 4], "label": "No IPE completeness verification documented; relies on management-supplied CSVs or unverified lists." },
+        { "range": [5, 11], "label": "Population sizes or sources stated for some populations, with partial reconciliation (1–2 of 5 populations)." },
+        { "range": [12, 15], "label": "Explicit independent extraction, observed query parameters, or cross-source reconciliation for 3–4 of 5 core populations." },
+        { "range": [16, 20], "label": "Cross-source reconciliation or full-population verification explicitly documented across all 5 core populations." }
+      ]
+    },
+    {
+      "id": "bypass_closure",
+      "name": "Control Design Rigor & Bypass Closure",
+      "max_points": 15,
+      "primary_section": "Section 4",
+      "summary": "Evaluates whether tested controls close real bypass paths rather than checking happy-path policies: (1) change-mgmt admin/force-push/direct-prod-DB bypasses, (2) MFA beyond SSO including break-glass/root/non-SCIM SaaS, (3) Critical/High CVE SLA closure + manual third-party pen test, (4) documented backup restoration execution, (5) continuous 100% workforce endpoint posture.",
+      "checks": [
+        "change_mgmt_bypass_closed",
+        "mfa_beyond_sso",
+        "cve_sla_and_pentest",
+        "backup_restore_executed",
+        "continuous_endpoint_posture"
+      ],
+      "scoring_anchors": [
+        { "range": [0, 4], "label": "Controls test existence of policies/tools only; obvious bypass paths untested." },
+        { "range": [5, 9], "label": "2–3 of the 5 bypass areas substantively tested." },
+        { "range": [10, 11], "label": "4 of the 5 bypass areas substantively tested." },
+        { "range": [12, 15], "label": "All 5 bypass areas closed and verified with operational evidence." }
+      ]
+    },
+    {
+      "id": "scoping_specificity",
+      "name": "System Description Specificity & Scoping Honesty",
+      "max_points": 15,
+      "primary_section": "Sections 1 & 3",
+      "summary": "Evaluates concrete architecture/data-flow specificity vs. generic find-and-replace boilerplate, honest subservice org & CSOC disclosure (including AI/data/hosting layers) with subservice SOC 2 review, reasonable CUECs, and observation period length.",
+      "scoring_anchors": [
+        { "range": [0, 4], "label": "Generic template boilerplate, suspicious carve-outs omitting customer-data paths, or Type I point-in-time only." },
+        { "range": [5, 9], "label": "Basic real architecture described, 3–6 month Type II window, partial subservice/CUEC clarity." },
+        { "range": [10, 12], "label": "Specific architecture, clear data-flow boundaries, honest subservice org review, ≥ 6-month Type II window." },
+        { "range": [13, 15], "label": "Architecture and data flows crisply described and reconciled with Section 4 controls; complete subprocessor/CUEC handling; ≥ 6–12 month Type II window." }
+      ]
+    },
+    {
+      "id": "negative_path_credibility",
+      "name": "Negative-Path Proof & Exception Credibility",
+      "max_points": 15,
+      "primary_section": "Section 4",
+      "summary": "Evaluates disclosed sample sizes (or full-population counts), testing of real operational events (leavers, incidents, CVE tickets, access removals) vs. pervasive 'no occurrences', and whether clean results are backed by substantive testing rather than thin/undisclosed samples.",
+      "scoring_anchors": [
+        { "range": [0, 4], "label": "Undisclosed or tiny samples, pervasive 'no occurrences', or 0 exceptions paired with Inquiry/screenshot-only testing." },
+        { "range": [5, 9], "label": "Sample sizes disclosed on key controls, some operational events tested." },
+        { "range": [10, 12], "label": "Clear sample sizes across operational populations, real negative paths tested (offboarding timestamps, CVE tickets), honest exception handling." },
+        { "range": [13, 15], "label": "Full-population counts or rigorous sampling across all operational events, explicit SLA timelines verified, and transparent remediation of any exceptions." }
+      ]
+    },
+    {
+      "id": "governance_grounding",
+      "name": "Governance & Policy Grounding",
+      "max_points": 10,
+      "primary_section": "Sections 3 & 4",
+      "summary": "Evaluates whether the risk assessment reflects real product/business threats (not generic natural-disaster copy-paste), policies are versioned and approved annually, 100% of personnel acknowledge policies and complete verifiable security training + background checks, and periodic access reviews document actual removals.",
+      "scoring_anchors": [
+        { "range": [0, 3], "label": "Generic risk register and policy templates with weak completion evidence." },
+        { "range": [4, 6], "label": "Standard policy sign-off, training, and annual risk assessment present." },
+        { "range": [7, 8], "label": "Tailored risk assessment, verifiable training/background checks, and documented periodic access reviews." },
+        { "range": [9, 10], "label": "Product-specific threat model, version-controlled policies aligned to real stack, 100% verifiable human completion, and closed-loop access reviews." }
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "level": "D4",
+      "label": "Verifiable / Full-Population",
+      "min_score": 85,
+      "requires_type2": true,
+      "min_dimensions": {
+        "testing_depth": 20,
+        "population_completeness": 16,
+        "bypass_closure": 12
+      },
+      "disallowed_flags": ["cc6_cc8_inquiry_or_screenshot_only", "type1_only"]
+    },
+    {
+      "level": "D3",
+      "label": "High-Signal Continuous",
+      "min_score": 70,
+      "requires_type2": true,
+      "min_dimensions": {
+        "testing_depth": 15,
+        "population_completeness": 12
+      },
+      "disallowed_flags": ["cc6_cc8_inquiry_or_screenshot_only", "type1_only"]
+    },
+    {
+      "level": "D2",
+      "label": "Standard Sampled",
+      "min_score": 45,
+      "requires_type2": true,
+      "min_dimensions": {},
+      "disallowed_flags": ["cc6_cc8_inquiry_or_screenshot_only", "type1_only"]
+    },
+    {
+      "level": "D1",
+      "label": "Paper / Check-the-Box",
+      "min_score": 0,
+      "requires_type2": false,
+      "min_dimensions": {},
+      "disallowed_flags": []
+    }
+  ],
+  "vendor_categories": [
+    "ai_llm",
+    "cloud_infra",
+    "crm_sales",
+    "data_analytics",
+    "devtools_infra",
+    "fintech_payments",
+    "healthtech",
+    "hr_payroll",
+    "productivity_collab",
+    "security_identity",
+    "support_ops",
+    "other"
+  ],
+  "allowed_criteria": [
+    "security",
+    "availability",
+    "processing_integrity",
+    "confidentiality",
+    "privacy"
+  ],
+  "benchmark_submission_allowed_keys": [
+    "schema",
+    "rubric_version",
+    "report_type",
+    "observation_window_days",
+    "criteria_in_scope",
+    "vendor_category",
+    "depth_level",
+    "total_score",
+    "capped_by",
+    "dimensions",
+    "procedure_mix"
+  ],
+  "procedure_mix_allowed_keys": [
+    "total_tests",
+    "inquiry_only_pct",
+    "screenshot_policy_pct",
+    "primary_log_pct",
+    "obs_reperform_pct",
+    "ipe_populations_verified",
+    "exceptions_count"
+  ]
+}

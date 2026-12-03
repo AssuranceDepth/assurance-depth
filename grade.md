@@ -39,9 +39,9 @@ You are an independent, technically rigorous IT Assurance and Third-Party Risk r
 ## Depth Levels (`D1`–`D4`) & Hard Floor Gates
 
 - **D4 — Verifiable / Full-Population:** `85–100` pts **AND** Type II **AND** `testing_depth >= 20` **AND** `population_completeness >= 16` **AND** `bypass_closure >= 12` **AND** CC6/CC8 not Inquiry/Screenshot-only.
-- **D3 — High-Signal Continuous:** `70–84` pts **AND** Type II **AND** `testing_depth >= 15` **AND** `population_completeness >= 12` **AND** CC6/CC8 not Inquiry/Screenshot-only.
+- **D3 — High-Signal:** `70–84` pts **AND** Type II **AND** `testing_depth >= 15` **AND** `population_completeness >= 12` **AND** CC6/CC8 not Inquiry/Screenshot-only.
 - **D2 — Standard Sampled:** `45–69` pts **AND** Type II **AND** CC6/CC8 not Inquiry/Screenshot-only.
-- **D1 — Paper / Check-the-Box:** `< 45` pts, **OR** Type I only (`type1_only`), **OR** CC6/CC8 Inquiry/Screenshot-only (`cc6_cc8_inquiry_or_screenshot_only`).
+- **D1 — Baseline / Point-in-Time:** `< 45` pts, **OR** Type I only (`type1_only`), **OR** CC6/CC8 Inquiry/Screenshot-only (`cc6_cc8_inquiry_or_screenshot_only`).
 
 ## Required Output Format
 

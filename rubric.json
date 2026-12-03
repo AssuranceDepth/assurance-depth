@@ -115,7 +115,7 @@
     },
     {
       "level": "D3",
-      "label": "High-Signal Continuous",
+      "label": "High-Signal",
       "min_score": 70,
       "requires_type2": true,
       "min_dimensions": {
@@ -134,7 +134,7 @@
     },
     {
       "level": "D1",
-      "label": "Paper / Check-the-Box",
+      "label": "Baseline / Point-in-Time",
       "min_score": 0,
       "requires_type2": false,
       "min_dimensions": {},

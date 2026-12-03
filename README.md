@@ -50,10 +50,10 @@ node scripts/submit-benchmark.mjs /tmp/benchmark.json --confirm
 
 | Level | Label | Score & Hard Floors | What It Means in Practice |
 |---|---|---|---|
-| **D1** | **Paper / Check-the-Box** | `< 45`, or Type I only, or Inquiry/Screenshot-only on CC6/CC8 | Clears basic procurement; minimal independent security assurance. |
-| **D2** | **Standard Sampled** | `45–69` *(or capped here if Dim 1 or Dim 2 misses D3 floor)* | Competent traditional CPA sampling and reasonable System Description, but point-in-time screenshots, weak IPE proof, and untested bypass paths. |
-| **D3** | **High-Signal Continuous** | `70–84` **and** Testing Depth ≥ 15/25 **and** IPE ≥ 12/20 | Strong, defensible assurance: explicit IPE population verification, raw primary evidence beyond screenshots, honest data-flow scoping, and real negative-path testing. |
-| **D4** | **Verifiable / Full-Population** | `85–100` **and** Testing Depth ≥ 20/25 **and** IPE ≥ 16/20 **and** Bypass Closure ≥ 12/15 | Gold standard: full-population continuous re-performance across core technical controls, primary/cryptographic evidence, verified bypass closure, and zero boilerplate drift. |
+| **D1** | **Baseline / Point-in-Time** | `< 45`, or Type I only, or Inquiry/Screenshot-only on CC6/CC8 | Point-in-time design readiness or policy/screenshot-led testing; suitable for low-risk, non-sensitive tools. |
+| **D2** | **Standard Sampled** | `45–69` *(or capped here if Dim 1 or Dim 2 misses D3 floor)* | Standard AICPA-compliant sampled Type II engagement with mixed inspection and partial primary log/IPE evidence; suitable for routine B2B SaaS. |
+| **D3** | **High-Signal** | `70–84` **and** Testing Depth ≥ 15/25 **and** IPE ≥ 12/20 | Strong, defensible assurance: explicit IPE population verification, raw primary evidence beyond screenshots, honest data-flow scoping, and real negative-path testing. Fully achievable via rigorous traditional auditing without special software. |
+| **D4** | **Verifiable / Full-Population** | `85–100` **and** Testing Depth ≥ 20/25 **and** IPE ≥ 16/20 **and** Bypass Closure ≥ 12/15 | Full-population continuous re-performance across core technical controls, primary/cryptographic evidence, verified bypass closure, and crisp architectural scoping. |
 
 Every scoring dimension in [`rubric.json`](./rubric.json) maps directly to **AICPA SSAE 18 / AT-C Section 205** (Evidence Hierarchy, IPE Completeness, Control Design & Bypass Closure, Scoping Honesty, Negative-Path Credibility, and Governance Grounding). Any well-run organization—manual or automated—can achieve `D3`–`D4`.
 

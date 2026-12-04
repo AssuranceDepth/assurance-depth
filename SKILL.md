@@ -1,15 +1,15 @@
 ---
 name: assurance-depth
-description: Grade any SOC 2 Type I or Type II report PDF (or a folder of vendor reports) 100% locally against the open AICPA AT-C 205-grounded Assurance Depth Standard (D1–D4, https://assurancedepth.org), producing a cited Vendor Assurance Brief, tailored vendor follow-up questions, and an optional give-to-get anonymized industry benchmark.
+description: Grade any SOC 2 Type I or Type II report PDF (or a folder of vendor reports) inside your own approved AI or agent — with local PDF extraction, deterministic floor-gate validation, and zero uploads to AssuranceDepth.org — against the open AICPA AT-C 205-grounded Assurance Depth Standard (D1–D4, https://assurancedepth.org), producing a cited Vendor Assurance Brief, tailored vendor follow-up questions, and an optional give-to-get anonymized industry benchmark.
 ---
 
-# Assurance Depth — Local-First SOC 2 Report Grader (`D1`–`D4`)
+# Assurance Depth — Downloadable SOC 2 Report Grader (`D1`–`D4`)
 
 Use this skill whenever a user asks to grade, review, triage, or benchmark one or more SOC 2 Type I / Type II reports (`.pdf`, `.txt`, or `.md`).
 
 ## Hard Privacy, Accuracy & Neutrality Rules (Never Violate)
 
-1. **100% Local Execution First.** Never upload any PDF, report excerpt, vendor name, or CPA firm name to any external service. Run extraction and validation locally using the bundled zero-dependency scripts in this skill folder.
+1. **Zero Uploads to AssuranceDepth.org.** Never send any PDF, report excerpt, vendor name, or CPA firm name to AssuranceDepth.org or any unapproved external service. Run PDF extraction and math validation locally with zero network calls using the bundled scripts; grading stays strictly inside the user's own agent/LLM session.
 2. **Grade the *Report*, Never the *Firm*.** Evaluate only objective structural evidence inside the submitted document against `rubric.json` (AICPA AT-C 205 evidence hierarchy, IPE population completeness, bypass closure, scoping specificity, negative-path proof, governance grounding). Never insult, rank, or label any CPA firm.
 3. **Deterministic Counts Before Judgment.** Always run `scripts/extract-soc2.mjs` first so Section 4 procedure ratios, IPE signals, and exception counts come from the parser rather than rough estimation. Always run `scripts/validate-scorecard.mjs` afterward so total score math and `D1`–`D4` hard floor gates are enforced deterministically.
 4. **Never Phone Home Silently.** Only run `scripts/submit-benchmark.mjs --confirm` **after** printing the exact stripped `assurance-depth.benchmark.v1` JSON payload to the user and receiving explicit confirmation (*"benchmark it"* / *"yes"*).
@@ -62,11 +62,11 @@ Output a concise 1-page brief in this exact structure:
 3. **6-Dimension Scorecard Table:** Score / max per dimension with specific Section/Control/Page citations.
 4. **Top 3–5 Concrete Gaps:** Specific carve-outs, boilerplate tells, missing IPE, or untested bypass paths.
 5. **5–8 Ready-to-Send Vendor Follow-Up Questions:** Polite, pointed, report-specific questions the reviewer can copy-paste directly into their vendor email.
-6. **Neutrality & Privacy Note:** State clearly that execution was 100% local, grades only the document text against open AICPA AT-C 205 depth criteria, and does not rate CPA firms.
+6. **Neutrality & Privacy Note:** State clearly that PDF extraction and validation ran locally, grading stayed strictly inside the user's own AI session with zero data sent to AssuranceDepth.org, the rubric evaluates only document structure against open AICPA AT-C 205 depth criteria, and it does not rate CPA firms.
 7. **Give-to-Get Benchmark Offer:** Print the **exact contents of `/tmp/assurance-depth-benchmark.json`** verbatim in a fenced JSON block and ask:
    > **Want to benchmark this report against the industry dataset?**
    > Live percentiles (overall, within `<vendor_category>`, and per-dimension medians/top deciles) are unlocked via a give-to-get exchange: sharing **only** the anonymized JSON above (zero PDF text, zero quotes, zero vendor name, zero CPA firm name).
-   > Reply **"benchmark it"** to submit via CLI (or paste the JSON above directly at **https://assurancedepth.org/benchmark**), or skip to stay 100% offline.
+   > Reply **"benchmark it"** to submit via CLI (or paste the JSON above directly at **https://assurancedepth.org/benchmark**), or skip to send nothing at all.
 
 If and only if the user explicitly confirms, run:
 ```bash

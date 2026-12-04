@@ -1,12 +1,12 @@
 # Assurance Depth Standard (`D1`–`D4`)
 
-**An open, AICPA AT-C 205-grounded rubric and local-first Agent Skill for measuring how much real assurance is inside a SOC 2 Type II report.**
+**An open, AICPA AT-C 205-grounded rubric and downloadable Agent Skill — runs in your own approved AI or agent with zero uploads to us — for measuring how much real assurance is inside a SOC 2 Type II report.**
 
 Website: **[AssuranceDepth.org](https://assurancedepth.org)** · Instant Chat Prompt: **[assurancedepth.org/grade.md](https://assurancedepth.org/grade.md)**
 
 > *"Drop `https://assurancedepth.org/grade.md` into your AI chat alongside a SOC 2 PDF and ask what Depth Level it actually is."*
 
-All SOC 2 reports carry a CPA signature and cite the same AICPA Trust Services Criteria—yet underneath the cover page, assurance depth ranges from copy-paste screenshot compilations to full-population, primary-evidence verification. **Assurance Depth** gives security engineers, CISOs, and Third-Party Risk Management (TPRM) teams a fast, reproducible, 100% local way to grade any SOC 2 PDF in 60 seconds without ever uploading an NDA-protected report to a third-party server.
+All SOC 2 reports carry a CPA signature and cite the same AICPA Trust Services Criteria—yet underneath the cover page, assurance depth ranges from copy-paste screenshot compilations to full-population, primary-evidence verification. **Assurance Depth** gives security engineers, CISOs, and Third-Party Risk Management (TPRM) teams a fast, reproducible, downloadable workflow to grade any SOC 2 PDF in 60 seconds inside their own approved AI or agent (enterprise Claude, ChatGPT, Gemini, Bedrock/Vertex, or a local model) without ever uploading an NDA-protected report to a new third-party SaaS.
 
 ---
 
@@ -61,7 +61,7 @@ Every scoring dimension in [`rubric.json`](./rubric.json) maps directly to **AIC
 
 ## Privacy, NDA & Neutrality Guarantees
 
-1. **Zero PDF Uploads:** PDF parsing (macOS native `PDFKit`, `pdftotext`, or local Python `pypdf`) and LLM grading happen 100% locally in your own AI session.
+1. **Zero Uploads to AssuranceDepth.org:** PDF parsing (macOS native `PDFKit`, `pdftotext`, or local Python `pypdf`) and floor-gate validation run locally with zero network calls; grading runs strictly inside your own approved AI workspace or local model — no account, no new SaaS vendor, and zero PDFs ever uploaded to us.
 2. **Give-to-Get Benchmark Sends Zero Confidential Data:** Live industry percentiles (overall, by coarse vendor category, and per dimension) are unlocked only when you explicitly submit a ~25-line `assurance-depth.benchmark.v1` JSON object—either via `submit-benchmark.mjs --confirm` or by pasting the JSON at **[assurancedepth.org/benchmark](https://assurancedepth.org/benchmark)**. It contains **only integer scores, procedure percentages, observation window days, criteria, and coarse category**. `validate-scorecard.mjs` and `submit-benchmark.mjs` enforce a strict key allowlist and fail closed if any vendor name, CPA firm name, file path, or text excerpt is present.
 3. **Grade Reports, Never Firms:** The standard evaluates only structural evidence inside a specific report. It never rates, ranks, or shames CPA firms.
 4. **Opt-In Verified Directory Only:** Vendor-named scorecards appear publicly *only* when a vendor voluntarily self-publishes their own verified scorecard on their Trust Center—never from buyer NDA reports.

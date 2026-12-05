@@ -466,3 +466,116 @@ Management's Response to Exceptions Noted.
   assert.equal(sec4.sample_sizes_disclosed_count, 0);
   assert.equal(sec4.bypass_signals.cve_sla_and_pentest_tested, true);
 });
+
+test("render-label.mjs renders Assurance Facts SVG, Polar SVG, and HTML with XML escaping and benchmark gating", async () => {
+  const { renderAssuranceFactsSvg, renderPolarSvg, renderComparisonHtml } = await import(
+    "../scripts/render-label.mjs"
+  );
+
+  const rawScorecard = {
+    vendor_label: "Acme <Prod> & Co",
+    report_type: "soc2_type2",
+    observation_window_days: 365,
+    criteria_in_scope: ["security", "availability", "confidentiality", "privacy"],
+    vendor_category: "productivity_collab",
+    dimensions: {
+      testing_depth: 19,
+      population_completeness: 10,
+      bypass_closure: 12,
+      scoping_specificity: 13,
+      negative_path_credibility: 12,
+      governance_grounding: 9,
+    },
+    procedure_mix: {
+      total_tests: 147,
+      inquiry_only_pct: 0,
+      screenshot_policy_pct: 37,
+      primary_log_pct: 35,
+      obs_reperform_pct: 28,
+      ipe_populations_verified: 2,
+      exceptions_count: 6,
+    },
+  };
+
+  // Local scorecard mode: preserves XML-escaped vendor title, enforces D3 -> D2 cap, omits fake benchmarks
+  const svgLocked = renderAssuranceFactsSvg(rawScorecard, {
+    theme: "light",
+    benchmark: {
+      aggregates: {
+        total_reports: 2,
+        overall_unlock_threshold: 25,
+        overall_unlocked: false,
+      },
+    },
+  });
+  assert.match(svgLocked, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.match(svgLocked, /Acme &lt;Prod&gt; &amp; Co/);
+  assert.match(svgLocked, /Capped D3 → D2/);
+  assert.match(svgLocked, /Founding pool: 2\/25 reports/);
+  assert.doesNotMatch(svgLocked, /P25–P75/);
+
+  // Anonymous flag must omit vendor_label
+  const svgAnon = renderAssuranceFactsSvg(rawScorecard, { anonymous: true });
+  assert.doesNotMatch(svgAnon, /Acme/);
+
+  // Unlocked live benchmark lights up P25-P75 band, median tick, and percentiles
+  const unlockedBench = {
+    aggregates: {
+      total_reports: 42,
+      overall_unlock_threshold: 25,
+      overall_unlocked: true,
+      overall_median_score: 54,
+      dimension_medians: {
+        testing_depth: 13,
+        population_completeness: 6,
+        bypass_closure: 7,
+        scoping_specificity: 11,
+        negative_path_credibility: 9,
+        governance_grounding: 8,
+      },
+      dimension_p25: {
+        testing_depth: 10,
+        population_completeness: 3,
+        bypass_closure: 5,
+        scoping_specificity: 8,
+        negative_path_credibility: 6,
+        governance_grounding: 6,
+      },
+      dimension_p75: {
+        testing_depth: 17,
+        population_completeness: 10,
+        bypass_closure: 10,
+        scoping_specificity: 13,
+        negative_path_credibility: 12,
+        governance_grounding: 9,
+      },
+    },
+    placement: {
+      score_percentile_overall: 82,
+      dimension_percentiles: {
+        testing_depth: 88,
+        population_completeness: 72,
+        bypass_closure: 86,
+        scoping_specificity: 84,
+        negative_path_credibility: 82,
+        governance_grounding: 90,
+      },
+    },
+  };
+
+  const svgUnlocked = renderAssuranceFactsSvg(rawScorecard, {
+    theme: "dark",
+    benchmark: unlockedBench,
+  });
+  assert.match(svgUnlocked, /82nd %ile \(vs\. P50: 54\)/);
+  assert.match(svgUnlocked, /P25–P75/);
+  assert.match(svgUnlocked, /Median/);
+
+  const polarUnlocked = renderPolarSvg(rawScorecard, { benchmark: unlockedBench });
+  assert.match(polarUnlocked, /stroke-dasharray="4 3"/);
+
+  const html = renderComparisonHtml(rawScorecard, { anonymous: true, benchmark: unlockedBench });
+  assert.match(html, /<!doctype html>/i);
+  assert.match(html, /Polar \/ Radar Profile/);
+  assert.doesNotMatch(html, /Acme/);
+});

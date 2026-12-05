@@ -37,11 +37,21 @@ node scripts/validate-scorecard.mjs \
   --input /tmp/raw-scorecard.json \
   --write-benchmark /tmp/benchmark.json
 
-# 3. Inspect exact anonymized JSON (dry-run default — nothing sent)
+# 3. Render a standalone Assurance Facts Nutrition Label SVG (and optional Polar/HTML preview) locally
+node scripts/render-label.mjs /tmp/benchmark.json \
+  --out ./assurance-facts.svg \
+  --html ./assurance-facts.html
+
+# 4. Inspect exact anonymized JSON (dry-run default — nothing sent)
 node scripts/submit-benchmark.mjs /tmp/benchmark.json
 
-# 4. Opt-in give-to-get: submit strictly anonymized score JSON to fetch live industry percentiles
-node scripts/submit-benchmark.mjs /tmp/benchmark.json --confirm
+# 5. Opt-in give-to-get: submit strictly anonymized score JSON to fetch live industry percentiles
+node scripts/submit-benchmark.mjs /tmp/benchmark.json --confirm > /tmp/benchmark-res.json
+
+# 6. Re-render the SVG with live P25–P75 bands & market median ticks once unlocked
+node scripts/render-label.mjs /tmp/benchmark.json \
+  --benchmark /tmp/benchmark-res.json \
+  --out ./assurance-facts.svg
 ```
 
 ---

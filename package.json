@@ -23,6 +23,7 @@
   "scripts": {
     "extract": "node scripts/extract-soc2.mjs",
     "validate": "node scripts/validate-scorecard.mjs",
+    "render": "node scripts/render-label.mjs",
     "benchmark": "node scripts/submit-benchmark.mjs",
     "test": "node --test test/*.test.mjs"
   },

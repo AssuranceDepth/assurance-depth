@@ -54,6 +54,15 @@ node <skill-dir>/scripts/validate-scorecard.mjs \
 ```
 Always use the **validated** `depth_level`, `total_score`, and `capped_by` returned by `validate-scorecard.mjs` (never override hard floor gates manually).
 
+### Step 3b: Render the Standardized Assurance Facts Card (Local SVG / HTML)
+Generate a standalone, shareable **Assurance Facts Nutrition Label** SVG (with Tufte bullet bars, hard floor gate notches, Section 4 evidence mix, and key audit facts) plus an optional side-by-side HTML preview (Nutrition Label + Polar Profile) locally with zero network calls:
+```bash
+node <skill-dir>/scripts/render-label.mjs /tmp/assurance-depth-benchmark.json \
+  --out /tmp/assurance-facts.svg \
+  --html /tmp/assurance-facts.html
+```
+Pass `--title "<Vendor SOC 2 Type II>"` for private internal briefs, or keep it omitted (or `--anonymous`) for external/NDA-safe sharing. If the user later confirms benchmarking and live benchmarks are unlocked, re-run with `--benchmark /tmp/assurance-depth-benchmark-response.json` to overlay live `P25–P75` bands, market median ticks, and percentiles onto the SVG.
+
 ### Step 4: Present the Vendor Assurance Brief + Give-to-Get Benchmark Offer
 Output a concise 1-page brief in this exact structure:
 

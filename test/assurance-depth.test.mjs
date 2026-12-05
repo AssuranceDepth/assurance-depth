@@ -333,3 +333,69 @@ test("standalone mirror hygiene: zero npm deps, zero parent-repo imports, and gr
     assert.equal(/from\s+["']@\//.test(src), false, `Found monorepo alias import in ${file}`);
   }
 });
+
+test("extract-soc2.mjs handles Big-4 TOC dot-leaders, DD Month YYYY dates, swapped Section I/II, and numbered controls", async () => {
+  const { splitSoc2Sections, detectReportMetadata, analyzeSection4 } = await import(
+    "../scripts/extract-soc2.mjs"
+  );
+  const sample = `
+System and Organization Controls (SOC) 2 Type II Report
+For the Period 01 August 2025 to 31 July 2026
+
+Table of Contents
+SECTION I - Management's Assertion ............................................ 1
+SECTION II - Independent Service Auditor's Report ............................. 3
+SECTION III - Description of the Platform System .............................. 8
+SECTION IV - Description of Criteria, Controls, Tests and Results of Tests ... 41
+SECTION V - Other Information Provided by Example Corp ....................... 188
+
+SECTION I - Management's Assertion
+We confirm controls operated throughout the period 01 August 2025 to 31 July 2026 based on the trust services criteria relevant to security, availability, and confidentiality set forth in TSP section 100, 2017 Trust Services Criteria for Security, Availability, Processing Integrity, Confidentiality, and Privacy.
+
+SECTION II - Independent Service Auditor's Report
+Opinion
+In our opinion, in all material respects, the controls operated effectively throughout the period 01 August 2025 to 31 July 2026.
+
+SECTION III - Description of the Platform System
+Architecture and operations overview.
+
+SECTION IV - Description of Criteria, Controls, Tests and Results of Tests
+1. Personnel access requires two-factor authentication with a security key. CC6.1, CC6.6
+Inquired of the Program Manager. No deviations noted.
+Observed a user attempt to sign in with and without a valid security key. No deviations noted.
+2. Critical access groups are reviewed periodically and inappropriate access is removed. CC6.2, CC6.3
+Inspected the code configuration and determined tools generated complete and accurate critical access group listings. No deviations noted.
+Inspected a sample of reviews. Deviations noted. For one (1) of fifty (50) critical access groups, the review exceeded the SLO.
+Management's Response: Management acknowledges the delayed review.
+3. Changes to production systems are tested and failed releases are blocked. CC7.1, CC8.1
+Inspected applicable code for the release tool and determined a failed release candidate was automatically blocked for deployment. No deviations noted.
+4. Restore tests are periodically performed to recover user data. A1.2
+Inspected automated restore tests for production services. No deviations noted.
+
+Criteria to Controls Mapping
+CC6.1 -> 1
+
+SECTION V - Other Information Provided by Example Corp
+Unaudited supplemental info.
+`;
+
+  const sections = splitSoc2Sections(sample);
+  assert.ok(sections.section4.includes("1. Personnel access"), "section4 must skip TOC dot-leader");
+  assert.ok(!sections.section4.includes("Unaudited supplemental info"), "section4 must stop at Section V");
+
+  const meta = detectReportMetadata(sample, sections);
+  assert.equal(meta.report_type, "soc2_type2");
+  assert.equal(meta.observation_window_days, 365);
+  assert.equal(meta.period_start, "2025-08-01");
+  assert.equal(meta.period_end, "2026-07-31");
+  assert.equal(meta.opinion, "unqualified");
+  assert.deepEqual(meta.criteria_in_scope, ["security", "availability", "confidentiality"]);
+
+  const sec4 = analyzeSection4(sections.section4);
+  assert.equal(sec4.total_tests, 4);
+  assert.equal(sec4.exceptions_count, 1);
+  assert.equal(sec4.ipe_populations_verified, 1);
+  assert.equal(sec4.bypass_signals.mfa_beyond_sso_tested, true);
+  assert.equal(sec4.bypass_signals.change_mgmt_bypass_tested, true);
+  assert.equal(sec4.bypass_signals.backup_restore_executed, true);
+});

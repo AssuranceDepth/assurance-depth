@@ -20,39 +20,42 @@ const CRITERIA_PATTERNS = [
   { id: "privacy", re: /\b(?:privacy|p[1-8]\.[0-9])\b/i },
 ];
 
+const IPE_CORE_RE =
+  /\b(?:reconcil(?:ed|ing|iation)|independent(?:ly)?\s+(?:extract|pull|generat|obtain)|complet(?:e(?:ly|ness)?)\s+and\s+accura(?:te(?:ly)?|cy)|observed\s+(?:the\s+)?(?:query|extraction|generation)|full\s+population)\b/i;
+
 const POPULATION_PATTERNS = [
   {
     id: "active_users",
-    topicRe: /\b(?:active\s+users?|user\s+access|privileged\s+access|access\s+review|logical\s+access|system\s+users?)\b/i,
-    ipeRe: /\b(?:reconcil(?:ed|ing|iation)|independent(?:ly)?\s+(?:extract|pull|generat|obtain)|complet(?:eness|e)\s+and\s+accuracy|observed\s+(?:the\s+)?(?:query|extraction|generation)|100%\s+of\s+(?:all\s+)?(?:active\s+)?users?|full\s+population|cross[- ]?check(?:ed|ing)?\s+(?:against|to)\s+(?:hr|hris|payroll|idp|identity))\b/i,
+    topicRe: /\b(?:active\s+users?|user\s+access|privileged\s+access|critical\s+access\s+groups?|access\s+review|logical\s+access|system\s+users?)\b/i,
+    ipeRe: new RegExp(`${IPE_CORE_RE.source}|\\b(?:100%\\s+of\\s+(?:all\\s+)?(?:active\\s+)?users?|cross[- ]?check(?:ed|ing)?\\s+(?:against|to)\\s+(?:hr|hris|payroll|idp|identity))\\b`, "i"),
   },
   {
     id: "terminated_personnel",
     topicRe: /\b(?:terminat(?:ed|ions?)|offboard(?:ed|ing)|separated\s+(?:employees?|personnel)|revocation|deprovision(?:ed|ing))\b/i,
-    ipeRe: /\b(?:reconcil(?:ed|ing|iation)|independent(?:ly)?\s+(?:extract|pull|generat|obtain)|complet(?:eness|e)\s+and\s+accuracy|observed\s+(?:the\s+)?(?:query|extraction|generation)|100%\s+of\s+(?:all\s+)?terminat|full\s+population|payroll|hris\s+termination)\b/i,
+    ipeRe: new RegExp(`${IPE_CORE_RE.source}|\\b(?:100%\\s+of\\s+(?:all\\s+)?terminat|payroll|hris\\s+termination)\\b`, "i"),
   },
   {
     id: "production_changes",
     topicRe: /\b(?:production\s+changes?|pull\s+requests?|merged\s+prs?|change\s+management|deployments?|commits?\s+to\s+(?:main|master|production))\b/i,
-    ipeRe: /\b(?:reconcil(?:ed|ing|iation)|independent(?:ly)?\s+(?:extract|pull|generat|obtain)|complet(?:eness|e)\s+and\s+accuracy|observed\s+(?:the\s+)?(?:query|extraction|generation)|100%\s+of\s+(?:all\s+)?(?:merged\s+prs?|deployments?|production\s+changes?)|full\s+population|re-?perform(?:ed|ing)?\s+(?:across|against)\s+(?:all|every|100%))\b/i,
+    ipeRe: new RegExp(`${IPE_CORE_RE.source}|\\b(?:100%\\s+of\\s+(?:all\\s+)?(?:merged\\s+prs?|deployments?|production\\s+changes?)|re-?perform(?:ed|ing)?\\s+(?:across|against)\\s+(?:all|every|100%))\\b`, "i"),
   },
   {
     id: "workforce_endpoints",
     topicRe: /\b(?:endpoints?|workstations?|laptops?|macbooks?|mdm|disk\s+encryption|filevault|bitlocker)\b/i,
-    ipeRe: /\b(?:reconcil(?:ed|ing|iation)|independent(?:ly)?\s+(?:extract|pull|generat|obtain)|complet(?:eness|e)\s+and\s+accuracy|observed\s+(?:the\s+)?(?:query|extraction|generation)|100%\s+of\s+(?:all\s+)?(?:workforce|employee|in-scope)\s+(?:endpoints?|laptops?|workstations?|devices?)|full\s+population|signed\s+posture)\b/i,
+    ipeRe: new RegExp(`${IPE_CORE_RE.source}|\\b(?:100%\\s+of\\s+(?:all\\s+)?(?:workforce|employee|in-scope)\\s+(?:endpoints?|laptops?|workstations?|devices?)|signed\\s+posture)\\b`, "i"),
   },
   {
     id: "vendors_subprocessors",
     topicRe: /\b(?:vendors?|subprocessors?|subservice\s+organizations?|third[- ]?party\s+providers?)\b/i,
-    ipeRe: /\b(?:reconcil(?:ed|ing|iation)|independent(?:ly)?\s+(?:extract|pull|generat|obtain)|complet(?:eness|e)\s+and\s+accuracy|observed\s+(?:the\s+)?(?:query|extraction|generation)|100%\s+of\s+(?:all\s+)?(?:critical|in-scope|discovered)\s+(?:vendors?|subprocessors?)|full\s+population|accounts\s+payable|billing|saas\s+inventory|email\s+discovery)\b/i,
+    ipeRe: new RegExp(`${IPE_CORE_RE.source}|\\b(?:100%\\s+of\\s+(?:all\\s+)?(?:critical|in-scope|discovered)\\s+(?:vendors?|subprocessors?)|accounts\\s+payable|billing|saas\\s+inventory|email\\s+discovery)\\b`, "i"),
   },
 ];
 
 const OBS_REPERFORM_RE =
-  /\b(?:re-?perform(?:ed|ing|ance)?|observ(?:ed|ing|ation)\s+(?:the\s+|an?\s+|live|directly|engineers?|admins?|system|backup|restore|push|attempt|query)|independently\s+(?:verif(?:ied|y)|re-?ran|executed|queried|tested)|attempted\s+to\s+(?:push|bypass|access)|live\s+(?:demonstration|walkthrough|extraction|test)|100%\s+of\s+(?:merged\s+prs?|deployments?|endpoints?|all\s+changes?))\b/i;
+  /\b(?:re-?perform(?:ed|ing|ance)?|observ(?:ed|ing|ation)\s+(?:the\s+|an?\s+|live|directly|engineers?|admins?|system|backup|restore|push|attempt|query|a\s+(?:user|sample))|physically\s+inspected|independently\s+(?:verif(?:ied|y)|re-?ran|executed|queried|tested)|attempted\s+to\s+(?:push|bypass|access)|live\s+(?:demonstration|walkthrough|extraction|test)|100%\s+of\s+(?:merged\s+prs?|deployments?|endpoints?|all\s+changes?))\b/i;
 
 const PRIMARY_LOG_RE =
-  /\b(?:audit\s+logs?|system\s+logs?|git\s+(?:log|history|commit)|branch\s+protection\s+(?:ruleset|settings?\s+json|api)|signed\s+(?:posture|attestation|manifest|payload)|raw\s+(?:api|json|log|export)|cloudtrail|postgres|supabase\s+rls|migration|revocation\s+timestamps?|restoration\s+(?:log|transcript|report)|penetration\s+test\s+report|vulnerability\s+(?:tickets?|remediation\s+sla))\b/i;
+  /\b(?:audit\s+logs?|system[- ]generated\s+logs?|system\s+logs?|git\s+(?:log|history|commit)|branch\s+protection\s+(?:ruleset|settings?\s+json|api)|signed\s+(?:posture|attestation|manifest|payload)|raw\s+(?:api|json|log|export)|cloudtrail|postgres|supabase\s+rls|migration|revocation\s+timestamps?|restoration\s+(?:log|transcript|report)|restore\s+tests?|penetration\s+test\s+report|vulnerability\s+(?:tickets?|remediation\s+sl[ao])|applicable\s+code|code\s+configuration|release\s+candidate|configuration\s+of\s+the\s+automated\s+tool)\b/i;
 
 const SCREENSHOT_POLICY_RE =
   /\b(?:inspect(?:ed|ing|ion)|screenshot|screen\s*shot|policy|policies|procedure\s+document|compliance\s+(?:platform|dashboard|tool)|vanta|drata|secureframe|sprinto|handbook|ticket|evidence\s+portal)\b/i;
@@ -63,9 +66,10 @@ const GRC_DASHBOARD_RE =
 const INQUIRY_RE = /\b(?:inquir(?:ed|ing|y)|interview(?:ed|ing)|discussed\s+with\s+management|management\s+confirmed)\b/i;
 
 const EXCEPTION_POSITIVE_RE =
-  /\b(?:exception\s+noted|exceptions?\s+identified|deviation\s+noted|finding\s+noted|did\s+not\s+operate\s+effectively|failed\s+to|was\s+not\s+(?:revoked|approved|completed|enabled|remediated)\s+within|management(?:'s)?\s+response\s*:)\b/i;
+  /\b(?:exceptions?\s+noted|exceptions?\s+identified|deviations?\s+noted|finding\s+noted|did\s+not\s+operate\s+effectively|failed\s+to|was\s+not\s+(?:revoked|approved|completed|enabled|remediated)\s+within|management(?:['’]s)?\s+response\s*:)\b/i;
 
-const NO_EXCEPTION_RE = /\b(?:no\s+exceptions?\s+noted|no\s+relevant\s+exceptions?|operating\s+effectively\s+with\s+no\s+exceptions?)\b/i;
+const NO_EXCEPTION_RE =
+  /\b(?:no\s+(?:relevant\s+)?(?:exceptions?|deviations?)\s+noted|operating\s+effectively\s+with\s+no\s+(?:exceptions?|deviations?))\b/gi;
 
 const NO_OCCURRENCE_RE =
   /\b(?:no\s+(?:such\s+)?occurrences?|none\s+occurred|no\s+(?:terminations?|hires?|incidents?|changes?|emergenc(?:y|ies))\s+(?:occurred|during\s+the\s+(?:audit|examination|review)\s+period)|not\s+applicable\s+during\s+the\s+period)\b/i;
@@ -180,25 +184,41 @@ export function extractTextFromFile(filePath) {
 
 /**
  * Split raw SOC 2 report text into AICPA Sections 1–5.
+ * Skips Table of Contents entries (lines ending with dot-leaders + page number).
  */
 export function splitSoc2Sections(rawText) {
   const text = rawText.replace(/\r\n/g, "\n");
   const markers = [
-    { key: "section1", re: /(?:^|\n)\s*(?:SECTION\s*(?:I|1)\b|Independent\s+Service\s+Auditor'?s?\s+Report\b)/i },
-    { key: "section2", re: /(?:^|\n)\s*(?:SECTION\s*(?:II|2)\b|Assertion\s+of\s+.*Management\b|Management'?s?\s+Assertion\b)/i },
-    { key: "section3", re: /(?:^|\n)\s*(?:SECTION\s*(?:III|3)\b|Description\s+of\s+(?:the\s+)?.*System\b)/i },
+    { key: "section1", re: /(?:^|\n)\s*(?:SECTION\s*(?:I|1)\b|Independent\s+Service\s+Auditor['’]?s?\s+Report\b)/gi },
+    { key: "section2", re: /(?:^|\n)\s*(?:SECTION\s*(?:II|2)\b|Assertion\s+of\s+.*Management\b|Management['’]?s?\s+Assertion\b)/gi },
+    { key: "section3", re: /(?:^|\n)\s*(?:SECTION\s*(?:III|3)\b|Description\s+of\s+(?:the\s+)?.*System\b)/gi },
     {
       key: "section4",
-      re: /(?:^|\n)\s*(?:SECTION\s*(?:IV|4)\b|Trust\s+Services\s+Criteria,\s+Related\s+Controls|Description\s+of\s+Criteria,\s+Controls,\s+Tests)/i,
+      re: /(?:^|\n)\s*(?:SECTION\s*(?:IV|4)\b|Trust\s+Services\s+Criteria,\s+Related\s+Controls|Description\s+of\s+Criteria,\s+Controls,\s+Tests)/gi,
     },
-    { key: "section5", re: /(?:^|\n)\s*(?:SECTION\s*(?:V|5)\b|Other\s+Information\s+Provided\s+by\s+Management\b)/i },
+    { key: "section5", re: /(?:^|\n)\s*(?:SECTION\s*(?:V|5)\b|Other\s+Information\s+Provided\s+by\s+(?:Management|[A-Z][\w\s.,]+)\b)/gi },
   ];
+
+  function isTocLine(fullText, matchIndex) {
+    const lineStart = fullText.lastIndexOf("\n", matchIndex) + 1;
+    const lineEndIdx = fullText.indexOf("\n", matchIndex + 1);
+    const line = fullText.slice(lineStart, lineEndIdx === -1 ? fullText.length : lineEndIdx);
+    // Single-line or wrapped TOC entry with dot-leaders + trailing page number
+    const nextLineEnd = lineEndIdx === -1 ? -1 : fullText.indexOf("\n", lineEndIdx + 1);
+    const twoLines =
+      nextLineEnd === -1
+        ? fullText.slice(lineStart, lineEndIdx === -1 ? fullText.length : lineEndIdx)
+        : fullText.slice(lineStart, nextLineEnd);
+    return /\.{3,}\s*\d+\s*$/.test(line) || /\.{3,}\s*\d+\s*$/.test(twoLines);
+  }
 
   const hits = [];
   for (const m of markers) {
-    const match = m.re.exec(text);
-    if (match) {
-      hits.push({ key: m.key, index: match.index });
+    const allMatches = [...text.matchAll(m.re)];
+    const nonToc = allMatches.filter((hit) => !isTocLine(text, hit.index));
+    const chosen = nonToc[0] ?? allMatches[0];
+    if (chosen) {
+      hits.push({ key: m.key, index: chosen.index });
     }
   }
   hits.sort((a, b) => a.index - b.index);
@@ -234,10 +254,14 @@ function parseDateSafe(str) {
  */
 export function detectReportMetadata(text, sections) {
   const front = `${sections.section1}\n${sections.section2}\n${text.slice(0, 6000)}`;
+  const opinionText = `${sections.section1}\n${sections.section2}`;
 
-  // Detect observation period "throughout the period <Date> to <Date>" or "from <Date> through <Date>"
-  const periodRe =
-    /(?:throughout\s+the\s+period|from|period\s+of)\s+([A-Z][a-z]+\s+\d{1,2},\s+\d{4}|\d{4}-\d{2}-\d{2})\s+(?:to|through|–|-)\s+([A-Z][a-z]+\s+\d{1,2},\s+\d{4}|\d{4}-\d{2}-\d{2})/i;
+  // Detect observation period across US ("August 1, 2025"), Big-4 ("01 August 2025"), and ISO ("2025-08-01") dates
+  const DATE_TOKEN = "(?:[A-Z][a-z]+\\s+\\d{1,2},\\s+\\d{4}|\\d{1,2}\\s+[A-Z][a-z]+\\s+\\d{4}|\\d{4}-\\d{2}-\\d{2})";
+  const periodRe = new RegExp(
+    `(?:throughout\\s+the\\s+period|for\\s+the\\s+period|from|period\\s+of)\\s+(${DATE_TOKEN})\\s+(?:to|through|–|-)\\s+(${DATE_TOKEN})`,
+    "i",
+  );
   const periodMatch = periodRe.exec(front);
 
   let observationWindowDays = 0;
@@ -259,23 +283,29 @@ export function detectReportMetadata(text, sections) {
     /\boperating\s+effectiveness\b/i.test(front) ||
     observationWindowDays >= 30;
   const hasType1OnlyCue =
-    (/\btype\s*(?:1|i)\b/i.test(front) || /\bas\s+of\s+[A-Z][a-z]+\s+\d{1,2},\s+\d{4}/i.test(front)) &&
+    (/\btype\s*(?:1|i)\b/i.test(front) ||
+      new RegExp(`\\bas\\s+of\\s+${DATE_TOKEN}`, "i").test(front)) &&
     !hasType2Cue;
 
   const reportType = hasType2Cue ? "soc2_type2" : hasType1OnlyCue ? "soc2_type1" : "unknown";
 
-  const criteriaInScope = CRITERIA_PATTERNS.filter((c) => c.re.test(front)).map((c) => c.id);
+  // Prefer explicit "criteria relevant to <list>" clause so the full AICPA TSP 100 title doesn't add out-of-scope categories
+  const relevantCriteriaMatch = front.match(
+    /criteria\s+relevant\s+to\s+([^(\n.]{5,140})/i,
+  );
+  const criteriaSource = relevantCriteriaMatch ? relevantCriteriaMatch[1] : front;
+  const criteriaInScope = CRITERIA_PATTERNS.filter((c) => c.re.test(criteriaSource)).map((c) => c.id);
   if (criteriaInScope.length === 0 && /\bCC[1-9]\.\d\b/.test(text)) {
     criteriaInScope.push("security");
   }
 
-  const opinion = /\bqualified\s+opinion\b/i.test(sections.section1)
+  const opinion = /\bqualified\s+opinion\b/i.test(opinionText)
     ? "qualified"
-    : /\badverse\s+opinion\b/i.test(sections.section1)
+    : /\badverse\s+opinion\b/i.test(opinionText)
       ? "adverse"
-      : /\bdisclaimer\s+of\s+opinion\b/i.test(sections.section1)
+      : /\bdisclaimer\s+of\s+opinion\b/i.test(opinionText)
         ? "disclaimer"
-        : /\bunqualified\b|\bin\s+our\s+opinion\b/i.test(sections.section1)
+        : /\bunqualified\b|\bin\s+our\s+opinion\b/i.test(opinionText)
           ? "unqualified"
           : "unknown";
 
@@ -317,20 +347,51 @@ export function analyzeSection4(section4Text) {
     };
   }
 
-  // Split into control blocks by common control/criteria headings (e.g., "CC6.1-01", "Control ID:", "Test 1:")
+  // Strip trailing "Criteria to Controls Mapping" appendix if present so mapping index rows aren't counted as tests
+  const mappingIdx = section4Text.search(/\n\s*Criteria\s+to\s+Controls\s+Mapping\b/i);
+  const bodyText = mappingIdx > 1000 ? section4Text.slice(0, mappingIdx) : section4Text;
+
+  // 1. Try splitting by criteria/control ID headings (e.g., "CC6.1-01", "Control ID: ...")
   const CONTROL_HEADING_RE =
     /^(?:(?:CC[1-9]|A1|C1|PI1|P[1-8])\.\d(?:[-.\s]\w+)?\b|Control\s+(?:ID|#)?\s*[:#]?\s*[A-Z]{1,4}[-.\d]+)/i;
-  const rawBlocks = section4Text
+  const rawHeadingBlocks = bodyText
     .split(/(?=(?:^|\n)\s*(?:(?:CC[1-9]|A1|C1|PI1|P[1-8])\.\d(?:[-.\s]\w+)?\b|Control\s+(?:ID|#)?\s*[:#]?\s*[A-Z]{1,4}[-.\d]+))/im)
     .map((b) => b.trim())
     .filter(
       (b) =>
         CONTROL_HEADING_RE.test(b) &&
         b.length >= 40 &&
-        /(?:test|inquir|inspect|observ|re-?perform|control|exception|sample|population)/i.test(b),
+        /(?:test|inquir|inspect|observ|re-?perform|control|exception|deviation|sample|population)/i.test(b),
     );
 
-  const blocks = rawBlocks.length > 0 ? rawBlocks : [section4Text];
+  // 2. Fallback for Big-4 / EY-style monotonically numbered control tables ("1. Personnel...", "2. Background checks...")
+  let numberedBlocks = [];
+  const numberedMatches = [...bodyText.matchAll(/(?:^|\n)\s*(\d{1,3})\.\s+(?=[A-Z])/g)];
+  const seqStarts = [];
+  for (const m of numberedMatches) {
+    const num = Number(m[1]);
+    if (seqStarts.length === 0) {
+      if (num === 1) seqStarts.push({ num, index: m.index });
+    } else if (num === seqStarts[seqStarts.length - 1].num + 1) {
+      seqStarts.push({ num, index: m.index });
+    }
+  }
+  if (seqStarts.length >= 3) {
+    numberedBlocks = seqStarts
+      .map((s, i) => {
+        const end = i + 1 < seqStarts.length ? seqStarts[i + 1].index : bodyText.length;
+        return bodyText.slice(s.index, end).trim();
+      })
+      .filter(
+        (b) =>
+          b.length >= 40 &&
+          /(?:test|inquir|inspect|observ|re-?perform|exception|deviation|sample|CC[1-9]\.\d|A1\.\d|C1\.\d|P\d\.\d)/i.test(b),
+      );
+  }
+
+  const rawBlocks =
+    numberedBlocks.length > rawHeadingBlocks.length ? numberedBlocks : rawHeadingBlocks;
+  const blocks = rawBlocks.length > 0 ? rawBlocks : [bodyText];
 
   let inquiryOnly = 0;
   let screenshotPolicy = 0;
@@ -378,7 +439,8 @@ export function analyzeSection4(section4Text) {
       }
     }
 
-    if (EXCEPTION_POSITIVE_RE.test(block) && !NO_EXCEPTION_RE.test(block)) {
+    const withoutCleanResults = block.replace(NO_EXCEPTION_RE, "");
+    if (EXCEPTION_POSITIVE_RE.test(withoutCleanResults)) {
       exceptionsCount += 1;
     }
     if (NO_OCCURRENCE_RE.test(block)) {
@@ -417,23 +479,23 @@ export function analyzeSection4(section4Text) {
   // Bypass closure signals
   const bypassSignals = {
     change_mgmt_bypass_tested:
-      /\b(?:force[- ]?push|direct\s+push|bypass\s+branch\s+protection|admin\s+override|direct\s+production\s+(?:sql|database|change)|blocked\s+direct\s+push)\b/i.test(
-        section4Text,
+      /\b(?:force[- ]?push|direct\s+push|bypass\s+branch\s+protection|admin\s+override|direct\s+production\s+(?:sql|database|change)|blocked\s+direct\s+push|automatically\s+blocked\s+for\s+deployment)\b/i.test(
+        bodyText,
       ),
     mfa_beyond_sso_tested:
-      /\b(?:break[- ]?glass|root\s+account|non-?(?:sso|scim)|service\s+account|privileged\s+mfa|hardware\s+key|passkey|2fa\s+(?:enforced|verified)\s+across)\b/i.test(
-        section4Text,
+      /\b(?:break[- ]?glass|emergency\s+(?:access\s+)?credentials?|root\s+account|non-?(?:sso|scim)|service\s+account|privileged\s+mfa|hardware\s+key|security\s+key|passkey|2fa\s+(?:enforced|verified)\s+across)\b/i.test(
+        bodyText,
       ),
     cve_sla_and_pentest_tested:
-      /\b(?:penetration\s+test|pen\s*test)\b/i.test(section4Text) &&
-      /\b(?:sla|remediat(?:ed|ion)\s+within\s+\d+\s+days?|critical\s+and\s+high\s+vulnerabilit)\b/i.test(section4Text),
+      /\b(?:penetration\s+test|pen\s*test)\b/i.test(bodyText) &&
+      /\b(?:sl[ao]s?|remediat(?:ed|ion)\s+within\s+\d+\s+days?|critical\s+and\s+high\s+vulnerabilit)\b/i.test(bodyText),
     backup_restore_executed:
-      /\b(?:backup\s+restor(?:e|ation)\s+test|restor(?:ed|ing)\s+(?:a\s+)?(?:recent\s+)?(?:database|db|snapshot|backup)|recovery\s+test\s+(?:executed|performed|completed))\b/i.test(
-        section4Text,
+      /\b(?:(?:backup|data)\s+restor(?:e|ation)\s+tests?|restore\s+tests?\s+(?:are|were)\s+(?:periodically\s+)?performed|restor(?:ed|ing)\s+(?:a\s+)?(?:recent\s+)?(?:database|db|snapshot|backup)|recovery\s+test\s+(?:executed|performed|completed))\b/i.test(
+        bodyText,
       ),
     continuous_endpoint_posture_tested:
       /\b(?:continuous(?:ly)?\s+(?:monitor|check|posture|attest)|signed\s+posture|100%\s+of\s+(?:workforce|employee|in-scope)\s+(?:endpoints?|laptops?|workstations?)|filevault.*(?:screen\s*lock|firewall))\b/is.test(
-        section4Text,
+        bodyText,
       ),
   };
 

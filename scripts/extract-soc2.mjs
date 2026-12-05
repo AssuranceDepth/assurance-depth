@@ -55,7 +55,7 @@ const OBS_REPERFORM_RE =
   /\b(?:re-?perform(?:ed|ing|ance)?|observ(?:ed|ing|ation)\s+(?:the\s+|an?\s+|live|directly|engineers?|admins?|system|backup|restore|push|attempt|query|a\s+(?:user|sample))|physically\s+inspected|independently\s+(?:verif(?:ied|y)|re-?ran|executed|queried|tested)|attempted\s+to\s+(?:push|bypass|access)|live\s+(?:demonstration|walkthrough|extraction|test)|100%\s+of\s+(?:merged\s+prs?|deployments?|endpoints?|all\s+changes?))\b/i;
 
 const PRIMARY_LOG_RE =
-  /\b(?:audit\s+logs?|system[- ]generated\s+logs?|system\s+logs?|git\s+(?:log|history|commit)|branch\s+protection\s+(?:ruleset|settings?\s+json|api)|signed\s+(?:posture|attestation|manifest|payload)|raw\s+(?:api|json|log|export)|cloudtrail|postgres|supabase\s+rls|migration|revocation\s+timestamps?|restoration\s+(?:log|transcript|report)|restore\s+tests?|penetration\s+test\s+report|vulnerability\s+(?:tickets?|remediation\s+sl[ao])|applicable\s+code|code\s+configuration|release\s+candidate|configuration\s+of\s+the\s+automated\s+tool)\b/i;
+  /\b(?:audit\s+logs?|system[- ]generated\s+logs?|system\s+logs?|infrastructure\s+logging|infrastructure\s+monitoring\s+configurations?|encryption\s+configurations?|system\s+configurations?|network\s+access\s+restrictions|intrusion\s+detection\s+system|scan\s+results|change\s+tickets?|incident\s+tickets?|git\s+(?:log|history|commit)|branch\s+protection\s+(?:ruleset|settings?\s+json|api)|signed\s+(?:posture|attestation|manifest|payload)|raw\s+(?:api|json|log|export)|cloudtrail|postgres|supabase\s+rls|migration|revocation\s+timestamps?|restoration\s+(?:log|transcript|report)|restore\s+tests?|penetration\s+test(?:\s+report|\s+performed)?|vulnerability\s+(?:tickets?|remediation\s+sl[ao])|applicable\s+code|code\s+configuration|release\s+candidate|configuration\s+of\s+the\s+automated\s+tool)\b/i;
 
 const SCREENSHOT_POLICY_RE =
   /\b(?:inspect(?:ed|ing|ion)|screenshot|screen\s*shot|policy|policies|procedure\s+document|compliance\s+(?:platform|dashboard|tool)|vanta|drata|secureframe|sprinto|handbook|ticket|evidence\s+portal)\b/i;
@@ -189,14 +189,26 @@ export function extractTextFromFile(filePath) {
 export function splitSoc2Sections(rawText) {
   const text = rawText.replace(/\r\n/g, "\n");
   const markers = [
-    { key: "section1", re: /(?:^|\n)\s*(?:SECTION\s*(?:I|1)\b|Independent\s+Service\s+Auditor['’]?s?\s+Report\b)/gi },
-    { key: "section2", re: /(?:^|\n)\s*(?:SECTION\s*(?:II|2)\b|Assertion\s+of\s+.*Management\b|Management['’]?s?\s+Assertion\b)/gi },
-    { key: "section3", re: /(?:^|\n)\s*(?:SECTION\s*(?:III|3)\b|Description\s+of\s+(?:the\s+)?.*System\b)/gi },
+    {
+      key: "section1",
+      re: /(?:^|\n)\s*(?:(?:SECTION|Section)\s*(?:I|1)(?!\s*\.)\b|1\.\s*Independent\s+Service\s+Auditor(?:['’]?s|s['’])?\s+Report\b|Independent\s+Service\s+Auditor(?:['’]?s|s['’])?\s+Report\b)/g,
+    },
+    {
+      key: "section2",
+      re: /(?:^|\n)\s*(?:(?:SECTION|Section)\s*(?:II|2)(?!\s*\.)\b|2\.\s*(?:Assertion\s+of|Management['’]?s?\s+Assertion)\b|Assertion\s+of\s+[^\n]*Management\b|Management['’]?s?\s+Assertion\b)/g,
+    },
+    {
+      key: "section3",
+      re: /(?:^|\n)\s*(?:(?:SECTION|Section)\s*(?:III|3)(?!\s*\.)\b|3\.\s*Description\s+of\b|Description\s+of\s+(?:the\s+)?[^\n]*(?:System|Platform|Services)\b)/g,
+    },
     {
       key: "section4",
-      re: /(?:^|\n)\s*(?:SECTION\s*(?:IV|4)\b|Trust\s+Services\s+Criteria,\s+Related\s+Controls|Description\s+of\s+Criteria,\s+Controls,\s+Tests)/gi,
+      re: /(?:^|\n)\s*(?:(?:SECTION|Section)\s*(?:IV|4)(?!\s*\.)\b|4\.\s*(?:Description\s+of\s+Criteria|Trust\s+Services\s+Criteria)|Trust\s+Services\s+Criteria,\s+Related\s+Controls|Description\s+of\s+Criteria,\s+Controls,\s+Tests)/g,
     },
-    { key: "section5", re: /(?:^|\n)\s*(?:SECTION\s*(?:V|5)\b|Other\s+Information\s+Provided\s+by\s+(?:Management|[A-Z][\w\s.,]+)\b)/gi },
+    {
+      key: "section5",
+      re: /(?:^|\n)\s*(?:(?:SECTION|Section)\s*(?:V|5)(?!\s*\.)\b|5\.\s*Other\s+Information\s+Provided\s+by\b|Other\s+Information\s+Provided\s+by\s+(?:Management|[A-Z][\w\s.,]+)\b)/g,
+    },
   ];
 
   function isTocLine(fullText, matchIndex) {
@@ -209,16 +221,25 @@ export function splitSoc2Sections(rawText) {
       nextLineEnd === -1
         ? fullText.slice(lineStart, lineEndIdx === -1 ? fullText.length : lineEndIdx)
         : fullText.slice(lineStart, nextLineEnd);
-    return /\.{3,}\s*\d+\s*$/.test(line) || /\.{3,}\s*\d+\s*$/.test(twoLines);
+    return /\.{2,}\s*\d+\s*$/.test(line) || /\.{2,}\s*\d+\s*$/.test(twoLines);
   }
 
   const hits = [];
+  let minIndexForLaterSections = 0;
   for (const m of markers) {
     const allMatches = [...text.matchAll(m.re)];
     const nonToc = allMatches.filter((hit) => !isTocLine(text, hit.index));
-    const chosen = nonToc[0] ?? allMatches[0];
+    // Section 3, 4, 5 must appear in order after earlier sections (never matching an inline prose reference in Section 1)
+    const afterPrev =
+      m.key === "section3" || m.key === "section4" || m.key === "section5"
+        ? nonToc.filter((hit) => hit.index > minIndexForLaterSections)
+        : nonToc;
+    const chosen = afterPrev[0] ?? nonToc[0] ?? allMatches[0];
     if (chosen) {
       hits.push({ key: m.key, index: chosen.index });
+      if (m.key === "section2" || m.key === "section3" || m.key === "section4") {
+        minIndexForLaterSections = Math.max(minIndexForLaterSections, chosen.index);
+      }
     }
   }
   hits.sort((a, b) => a.index - b.index);
@@ -253,8 +274,8 @@ function parseDateSafe(str) {
  * Detect report type (Type I vs Type II) and observation window length in days.
  */
 export function detectReportMetadata(text, sections) {
-  const front = `${sections.section1}\n${sections.section2}\n${text.slice(0, 6000)}`;
-  const opinionText = `${sections.section1}\n${sections.section2}`;
+  const front = `${sections.section1}\n${sections.section2}\n${text.slice(0, 8000)}`;
+  const opinionText = `${sections.section1}\n${sections.section2}\n${text.slice(0, 12000)}`;
 
   // Detect observation period across US ("August 1, 2025"), Big-4 ("01 August 2025"), and ISO ("2025-08-01") dates
   const DATE_TOKEN = "(?:[A-Z][a-z]+\\s+\\d{1,2},\\s+\\d{4}|\\d{1,2}\\s+[A-Z][a-z]+\\s+\\d{4}|\\d{4}-\\d{2}-\\d{2})";
@@ -289,9 +310,9 @@ export function detectReportMetadata(text, sections) {
 
   const reportType = hasType2Cue ? "soc2_type2" : hasType1OnlyCue ? "soc2_type1" : "unknown";
 
-  // Prefer explicit "criteria relevant to <list>" clause so the full AICPA TSP 100 title doesn't add out-of-scope categories
+  // Prefer explicit "criteria relevant to <list>" clause (allowing wrapped lines) stopping before "(applicable..." or "set forth in TSP 100"
   const relevantCriteriaMatch = front.match(
-    /criteria\s+relevant\s+to\s+([^(\n.]{5,140})/i,
+    /criteria\s+relevant\s+to\s+([\s\S]{5,180}?)(?:\(|set\s+forth\b|\.)/i,
   );
   const criteriaSource = relevantCriteriaMatch ? relevantCriteriaMatch[1] : front;
   const criteriaInScope = CRITERIA_PATTERNS.filter((c) => c.re.test(criteriaSource)).map((c) => c.id);
@@ -351,7 +372,31 @@ export function analyzeSection4(section4Text) {
   const mappingIdx = section4Text.search(/\n\s*Criteria\s+to\s+Controls\s+Mapping\b/i);
   const bodyText = mappingIdx > 1000 ? section4Text.slice(0, mappingIdx) : section4Text;
 
-  // 1. Try splitting by criteria/control ID headings (e.g., "CC6.1-01", "Control ID: ...")
+  // 1. Try Sensiba/mid-market criteria-subnumbered control rows (e.g., "CC1.1.1", "CC6.1.2", "A1.3.1", "PI1.1.1")
+  const subCriteriaMatches = [...bodyText.matchAll(/(?:^|\n)\s*((?:CC[1-9]|A1|C1|PI1|P[1-8])\.\d+\.\d+)\b/g)];
+  let subCriteriaBlocks = [];
+  if (subCriteriaMatches.length >= 5) {
+    subCriteriaBlocks = subCriteriaMatches
+      .map((m, i) => {
+        const end = i + 1 < subCriteriaMatches.length ? subCriteriaMatches[i + 1].index : bodyText.length;
+        // Trim at the next major criteria section heading (e.g. "CC6.2 - ...") so it doesn't bleed into the next row's description
+        let slice = bodyText.slice(m.index, end).trim();
+        const resultEnd = slice.search(/(?:No\s+exceptions?\s+noted\.|Not\s+Applicable[^\n]*\.|Please\s+see\s+management['’]?s\s+response\s+in\s+Section\s+5)/i);
+        if (resultEnd !== -1) {
+          const tail = slice.slice(resultEnd);
+          const matchLen = tail.match(/(?:No\s+exceptions?\s+noted\.|Not\s+Applicable[^\n]*\.|Please\s+see\s+management['’]?s\s+response\s+in\s+Section\s+5)/i)?.[0].length ?? 0;
+          slice = slice.slice(0, resultEnd + matchLen).trim();
+        }
+        return slice;
+      })
+      .filter(
+        (b) =>
+          b.length >= 30 &&
+          /(?:test|inquir|inspect|observ|re-?perform|exception|deviation|sample|not\s+applicable)/i.test(b),
+      );
+  }
+
+  // 2. Try splitting by criteria/control ID headings (e.g., "CC6.1-01", "Control ID: ...")
   const CONTROL_HEADING_RE =
     /^(?:(?:CC[1-9]|A1|C1|PI1|P[1-8])\.\d(?:[-.\s]\w+)?\b|Control\s+(?:ID|#)?\s*[:#]?\s*[A-Z]{1,4}[-.\d]+)/i;
   const rawHeadingBlocks = bodyText
@@ -364,7 +409,7 @@ export function analyzeSection4(section4Text) {
         /(?:test|inquir|inspect|observ|re-?perform|control|exception|deviation|sample|population)/i.test(b),
     );
 
-  // 2. Fallback for Big-4 / EY-style monotonically numbered control tables ("1. Personnel...", "2. Background checks...")
+  // 3. Fallback for Big-4 / EY-style monotonically numbered control tables ("1. Personnel...", "2. Background checks...")
   let numberedBlocks = [];
   const numberedMatches = [...bodyText.matchAll(/(?:^|\n)\s*(\d{1,3})\.\s+(?=[A-Z])/g)];
   const seqStarts = [];
@@ -389,10 +434,17 @@ export function analyzeSection4(section4Text) {
       );
   }
 
+  // Pick the cleanest structural parser match
   const rawBlocks =
-    numberedBlocks.length > rawHeadingBlocks.length ? numberedBlocks : rawHeadingBlocks;
+    subCriteriaBlocks.length >= 5
+      ? subCriteriaBlocks
+      : numberedBlocks.length > rawHeadingBlocks.length
+        ? numberedBlocks
+        : rawHeadingBlocks;
   const blocks = rawBlocks.length > 0 ? rawBlocks : [bodyText];
 
+  const uniqueTestFingerprints = new Set();
+  const uniqueExceptionFingerprints = new Set();
   let inquiryOnly = 0;
   let screenshotPolicy = 0;
   let primaryLog = 0;
@@ -402,6 +454,11 @@ export function analyzeSection4(section4Text) {
   let grcDashboardMentions = 0;
   let exceptionsCount = 0;
   let noOccurrenceCount = 0;
+  let sampledTestsCount = 0;
+  let sampleSizesDisclosedCount = 0;
+
+  const SAMPLE_DISCLOSED_RE =
+    /(?:\b(?:sample\s+of\s+\d+|\d+\s+(?:hires|new\s+hires|users|employees|personnel|changes|prs|pull\s+requests|deployments|tickets|incidents|workstations|endpoints|vendors|backups|products|data\s+centers|groups|items|samples))\b|\(\d{1,4}\))/i;
 
   for (const block of blocks) {
     const isCc6OrCc8 = /\b(?:CC6|CC8)\.\d\b/i.test(block);
@@ -410,6 +467,14 @@ export function analyzeSection4(section4Text) {
     const hasScreenshotPolicy = SCREENSHOT_POLICY_RE.test(block);
     const hasInquiry = INQUIRY_RE.test(block);
     const hasGrcDashboard = GRC_DASHBOARD_RE.test(block);
+
+    const fingerprint = block
+      .replace(/^(?:(?:CC[1-9]|A1|C1|PI1|P[1-8])\.\d+\.\d+|\d{1,3}\.)\s*/i, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase()
+      .slice(0, 180);
+    uniqueTestFingerprints.add(fingerprint);
 
     if (hasGrcDashboard) {
       grcDashboardMentions += 1;
@@ -439,9 +504,29 @@ export function analyzeSection4(section4Text) {
       }
     }
 
+    if (/\bsample\b/i.test(block)) {
+      sampledTestsCount += 1;
+      if (SAMPLE_DISCLOSED_RE.test(block)) {
+        sampleSizesDisclosedCount += 1;
+      }
+    }
+
     const withoutCleanResults = block.replace(NO_EXCEPTION_RE, "");
     if (EXCEPTION_POSITIVE_RE.test(withoutCleanResults)) {
-      exceptionsCount += 1;
+      // Deduplicate identical exception text repeated across multiple criteria rows (common in Sensiba/Drata matrices)
+      const excMatch = withoutCleanResults.match(/(?:exceptions?|deviations?)\s+noted[^]{0,160}/i);
+      const excKey = excMatch
+        ? excMatch[0]
+            .replace(/---\s*PAGE\s+\d+\s*---/gi, " ")
+            .replace(/\s+/g, " ")
+            .trim()
+            .toLowerCase()
+            .slice(0, 72)
+        : fingerprint;
+      if (!uniqueExceptionFingerprints.has(excKey)) {
+        uniqueExceptionFingerprints.add(excKey);
+        exceptionsCount += 1;
+      }
     }
     if (NO_OCCURRENCE_RE.test(block)) {
       noOccurrenceCount += 1;
@@ -501,6 +586,7 @@ export function analyzeSection4(section4Text) {
 
   return {
     total_tests: totalTests,
+    unique_tests: uniqueTestFingerprints.size,
     inquiry_only_pct: pctMap.inquiry_only_pct,
     screenshot_policy_pct: pctMap.screenshot_policy_pct,
     primary_log_pct: pctMap.primary_log_pct,
@@ -510,6 +596,8 @@ export function analyzeSection4(section4Text) {
     grc_dashboard_mentions: grcDashboardMentions,
     ipe_populations_verified: ipeVerifiedCount,
     ipe_populations_detail: ipeDetail,
+    sampled_tests_count: sampledTestsCount,
+    sample_sizes_disclosed_count: sampleSizesDisclosedCount,
     exceptions_count: exceptionsCount,
     no_occurrence_count: noOccurrenceCount,
     bypass_signals: bypassSignals,
@@ -524,6 +612,9 @@ export function buildSoc2Digest(filePath) {
   const sections = splitSoc2Sections(text);
   const metadata = detectReportMetadata(text, sections);
   const section4 = analyzeSection4(sections.section4 || text);
+  const compliancePlatformMentions = (
+    text.match(/\b(?:vanta|drata|secureframe|sprinto|thoropass|tugboat\s+logic)\b/gi) || []
+  ).length;
 
   const trim = (s, max) => (s.length <= max ? s : `${s.slice(0, max)}\n...[truncated ${s.length - max} chars]`);
 
@@ -532,7 +623,10 @@ export function buildSoc2Digest(filePath) {
     source_file: path.basename(filePath),
     character_count: text.length,
     metadata,
-    section4_telemetry: section4,
+    section4_telemetry: {
+      ...section4,
+      compliance_platform_mentions: compliancePlatformMentions,
+    },
     excerpts: {
       section1_opinion: trim(sections.section1, 3500),
       section3_system_description: trim(sections.section3, 10000),

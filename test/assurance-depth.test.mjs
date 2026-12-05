@@ -399,3 +399,70 @@ Unaudited supplemental info.
   assert.equal(sec4.bypass_signals.change_mgmt_bypass_tested, true);
   assert.equal(sec4.bypass_signals.backup_restore_executed, true);
 });
+
+test("extract-soc2.mjs handles Sensiba/Drata numbered sections, 2-dot TOCs, inline section 4 prose, CC1.1.1 rows, and exception dedupe", async () => {
+  const { splitSoc2Sections, detectReportMetadata, analyzeSection4 } = await import(
+    "../scripts/extract-soc2.mjs"
+  );
+  const sample = `
+SYSTEM AND ORGANIZATION CONTROLS (SOC) 2 TYPE 2
+For the period April 23, 2025 to April 22, 2026
+
+Table of Contents
+1. Independent Service Auditors' Report......................................... 1
+2. Assertion of Example Management ............................................. 5
+3. Description of the Example Platform .......................................... 7
+4. Description of Criteria, Controls, Tests and Results of Tests .. 27
+5. Other Information Provided by Management .......................... 89
+
+1. Independent Service Auditors' Report
+We have examined controls based on the trust services criteria relevant to Security, Availability,
+Confidentiality, Privacy, and
+Processing Integrity (applicable trust services criteria) set forth in TSP section 100.
+Tests of controls are described in
+section 4.
+Opinion
+In our opinion, in all material respects, the controls operated effectively throughout the period April 23, 2025 to April 22, 2026.
+
+2. Assertion of Example Management
+Management confirms controls operated throughout the period April 23, 2025 to April 22, 2026.
+
+3. Description of the Example Platform
+Continuous compliance monitoring is performed through Drata.
+
+4. Description of Criteria, Controls, Tests and Results of Tests
+CC1.1.1 Inspected the Code of Conduct and acknowledgements for a sample of new hires. No exceptions noted.
+CC6.1.2 Inspected system configurations to determine that MFA was required. No exceptions noted.
+CC7.1.2 Inspected the annual penetration test performed on production and remediated within SLAs. No exceptions noted.
+CC8.1.4 Inspected the change tickets for a sample of changes. No exceptions noted.
+CC3.2.4 Inspected the annual vendor review. Exception noted: For 2 out of 5 critical vendors, evidence of vendor review was not available. Please see management's response in Section 5
+CC9.2.1 Inspected the annual vendor review. Exception noted: For 2 out of 5 critical vendors, evidence of vendor review was not available. Please see management's response in Section 5
+
+5. Other Information Provided by Management
+Management's Response to Exceptions Noted.
+`;
+
+  const sections = splitSoc2Sections(sample);
+  assert.ok(sections.section4.includes("CC1.1.1"), "section4 must skip 2-dot TOC and lowercase 'section 4.' in Opinion");
+  assert.ok(!sections.section4.includes("Management's Response to Exceptions Noted"), "section4 must stop at Section 5");
+
+  const meta = detectReportMetadata(sample, sections);
+  assert.equal(meta.report_type, "soc2_type2");
+  assert.equal(meta.observation_window_days, 365);
+  assert.equal(meta.opinion, "unqualified");
+  assert.deepEqual(meta.criteria_in_scope, [
+    "security",
+    "availability",
+    "processing_integrity",
+    "confidentiality",
+    "privacy",
+  ]);
+
+  const sec4 = analyzeSection4(sections.section4);
+  assert.equal(sec4.total_tests, 6);
+  assert.equal(sec4.unique_tests, 5);
+  assert.equal(sec4.exceptions_count, 1, "identical repeated exception across criteria rows must deduplicate to 1");
+  assert.equal(sec4.sampled_tests_count, 2);
+  assert.equal(sec4.sample_sizes_disclosed_count, 0);
+  assert.equal(sec4.bypass_signals.cve_sla_and_pentest_tested, true);
+});
